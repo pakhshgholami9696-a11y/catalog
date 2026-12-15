@@ -77,7 +77,7 @@ body{display:grid;place-items:center;overflow:hidden}
 .ld::after{content:"💧";position:absolute;top:10px;left:50%;margin-left:-.5em;animation:drip 1.2s ease-in infinite}
 .bar b{background:linear-gradient(90deg,#fff 30%,var(--gold),#fff 70%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.pg img{display:block;width:100%;height:auto}
+.pg img{display:block;width:100%;height:auto}.pi{position:relative;overflow:hidden;background:#fff;border-radius:6px}.pi img{position:relative}
 .v.open{animation:iris .75s cubic-bezier(.7,0,.2,1) both}
 .ring{position:absolute;left:46.4%;top:13.1%;width:13.2cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
  background:conic-gradient(from 0deg,transparent 0 55%,#a8741a 72%,#f1c565 90%,#fff 100%);
@@ -200,7 +200,6 @@ body{display:grid;place-items:center;overflow:hidden}
   <div class="fl"><button id="up" aria-label="بالا">▲</button><button id="dn" aria-label="پایین">▼</button></div>
 </div>
 
-<script src="assets/vendor/pdf.min.js"></script>
 <script>
 /* ===== تنظیم برندها =====
    k = نام فایل PDF داخل catalogs/ و لوگو داخل assets/logos/
@@ -231,46 +230,25 @@ function filter(v){v=v.trim().toLowerCase();let n=0;
 $("q").oninput=e=>{$("mq").value=e.target.value;filter(e.target.value)};
 $("mq").oninput=e=>{$("q").value=e.target.value;filter(e.target.value)};
 
-/* نمایشگر PDF — صفحات فقط هنگام دیده‌شدن رندر می‌شوند */
-pdfjsLib.GlobalWorkerOptions.workerSrc="assets/vendor/pdf.worker.min.js";
+/* نمایشگر سریع: هر ۴ صفحه یک تصویر webp؛ فقط صفحات نزدیک به دید دانلود می‌شوند */
+const M={"jolge":[1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274],"panda":[1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273],"arian":[1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],"atlas":[1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233,1233],"mirab":[507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507,507],"farpood":[637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637,637],"jahanyar":[1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274,1274],"aveplast":[1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273,1273]},D={farpood:"vilma",aveplast:"avehplast"},C=4,W=900;
 let tok=0,io=null;
-/* کش + پیش‌بارگذاری: با رفتن موس/لمس روی کارت، PDF از قبل شروع به دریافت می‌کند */
-const DC={};
-const getDoc=u=>DC[u]||(DC[u]=pdfjsLib.getDocument({url:u,rangeChunkSize:262144}).promise.catch(e=>{delete DC[u];throw e}));
-const warm=e=>{const c=e.target.closest&&e.target.closest(".card");if(!c)return;const b=B.find(x=>x.k===c.dataset.k);
- if(b&&!b.gal)getDoc("catalogs/"+(b.f||[b.k+".pdf"])[0]).catch(()=>{})};
+const warm=e=>{const c=e.target.closest&&e.target.closest(".card");if(!c)return;const k=c.dataset.k;if(M[k])(new Image).src=`pages/${k}/1.webp`};
 addEventListener("pointerover",warm,{passive:true});addEventListener("touchstart",warm,{passive:true});
-async function openB(b){
- const my=++tok,P=$("pages");let url=`catalogs/${b.k}.pdf`;
+(window.requestIdleCallback||setTimeout)(()=>Object.keys(M).forEach(k=>(new Image).src=`pages/${k}/1.webp`));
+function openB(b){
+ const my=++tok,P=$("pages"),h=M[b.k];
  if(b.gal)return openG(b,my);
  if(io)io.disconnect();
- $("v").classList.add("open");
- $("vt").textContent="کاتالوگ "+b.fa;$("dl").style.display="";$("dl").href=url;$("dl").download=b.k+".pdf";$("cnt").textContent="";
- P.innerHTML='<div class="ld">در حال بارگذاری کاتالوگ…</div>';
- try{
-  let pdf;
-  for(const f of (b.f||[b.k+".pdf"])){try{url=`catalogs/${f}`;pdf=await getDoc(url);break}catch(e){if(my!==tok)return}}
-  if(!pdf)throw 0;if(my!==tok)return;$("dl").href=url;$("dl").download=url.split("/").pop();
-  const p1=await pdf.getPage(1);if(my!==tok)return;
-  P.innerHTML="";P.scrollTop=0;
-  const w=Math.min(P.clientWidth-28,1000),dpr=Math.min(devicePixelRatio||1,2),n=pdf.numPages;
-  const r=p1.getViewport({scale:1});const h=w*r.height/r.width;
-  $("cnt").textContent=`1 / ${n}`;
-  io=new IntersectionObserver(es=>es.forEach(async e=>{
-   if(!e.isIntersecting)return;const d=e.target;io.unobserve(d);
-   const pg=await pdf.getPage(+d.dataset.i);if(my!==tok)return;
-   const base=pg.getViewport({scale:1}),sc=w/base.width,vp=pg.getViewport({scale:sc*dpr});
-   const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
-   d.style.height=(base.height*sc)+"px";d.appendChild(c);
-   pg.render({canvasContext:c.getContext("2d"),viewport:vp});
-  }),{root:P,rootMargin:"1500px 0px"});
-  for(let i=1;i<=n;i++){const d=document.createElement("div");d.className="pg";d.dataset.i=i;d.style.width=w+"px";d.style.height=h+"px";P.appendChild(d);io.observe(d)}
-  P.onscroll=scr(n);
- }catch(e){if(my!==tok)return;
-  /* اگر pdf.js نتوانست (مثلاً باز کردن مستقیم فایل بدون سرور)، نمایشگر داخلی مرورگر */
-  P.innerHTML="";const fr=document.createElement("iframe");fr.src=url;fr.style.cssText="width:min(100%,1000px);height:100%;border:0;border-radius:10px;background:#fff";
-  fr.onerror=()=>{P.innerHTML='<div class="msg">کاتالوگ این برند هنوز بارگذاری نشده است.</div>'};P.appendChild(fr);$("cnt").textContent=""}
-}
+ $("v").classList.add("open");$("vt").textContent="کاتالوگ "+b.fa;$("cnt").textContent="";P.scrollTop=0;
+ if(!h){$("dl").style.display="none";P.innerHTML='<div class="msg">کاتالوگ این برند به‌زودی اضافه می‌شود.</div>';return}
+ const u=`catalogs/${D[b.k]||b.k}.pdf`;$("dl").style.display="";$("dl").href=u;$("dl").download=u.split("/").pop();
+ P.innerHTML="";const fr=document.createDocumentFragment();let off=0;
+ h.forEach((ph,i)=>{const j=i%C;if(!j)off=0;
+  const d=document.createElement("div");d.className="pg";d.dataset.i=i+1;d.style.width="min(100%,1000px)";
+  d.innerHTML=`<div class="pi" style="aspect-ratio:${W}/${ph}"><img src="pages/${b.k}/${(i/C|0)+1}.webp" alt="${b.fa} ${i+1}" width="${W}" style="margin-top:-${off/W*100}%" decoding="async" ${i<6?"":'loading="lazy"'}></div>`;
+  off+=ph;fr.appendChild(d)});
+ P.appendChild(fr);$("cnt").textContent=`1 / ${h.length}`;P.onscroll=scr(h.length)}
 /* گالری عکس: شناسایی خودکار 1..N */
 async function openG(b,my){
  const P=$("pages");io&&io.disconnect();
